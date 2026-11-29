@@ -1,0 +1,15 @@
+{
+  "name": "simulador-paginacao",
+  "version": "1.0.0",
+  "description": "Simulador de substituição de páginas (Sistemas Operacionais, 2026)",
+  "private": true,
+  "main": "pager.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/trace.test.js tests/expected.test.js tests/rules.test.js tests/oracle.test.js tests/cli.test.js",
+    "test:web": "node --test tests/web.e2e.js",
+    "comparar": "node scripts/comparar.js"
+  }
+}

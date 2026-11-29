@@ -1,0 +1,3 @@
+#!/bin/sh
+# Atalho para a interface do enunciado: ./pager --algo lru --frames 3 --trace x.trace
+exec node "$(dirname -- "$0")/pager.js" "$@"

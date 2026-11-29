@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador de substituição de páginas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="masthead">
+    <div class="wrap">
+      <h1>Substituição de <span>páginas</span></h1>
+      <form id="config" novalidate>
+      <div class="field">
+        <label for="algo">Algoritmo</label>
+        <select id="algo" aria-describedby="rule"></select>
+      </div>
+      <div class="field field-small">
+        <label for="frames">Número de frames</label>
+        <input id="frames" type="number" min="1" max="1024" step="1" value="3" inputmode="numeric" required>
+      </div>
+      <div class="field field-wide">
+        <label for="trace">Arquivo .trace</label>
+        <input id="trace" type="file" accept=".trace,.txt,text/plain" aria-describedby="file-status">
+      </div>
+      <button type="submit">Simular</button>
+      </form>
+    </div>
+  </header>
+
+  <main id="conteudo" class="wrap" tabindex="-1">
+    <noscript><p class="error">Ative o JavaScript para usar a visualização.</p></noscript>
+
+    <div class="setup-info">
+      <p id="rule" class="rule"></p>
+      <p id="file-status" class="muted">Escolha um arquivo ou arraste-o para esta página. Nada é enviado pela rede.</p>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div id="simulation" hidden>
+      <section class="controls" aria-labelledby="titulo-controles">
+        <h2 id="titulo-controles" class="sr-only">Controles</h2>
+        <div class="buttons">
+            <button type="button" id="first" aria-keyshortcuts="Home"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 3h2v10H2zM9.5 3v10L4.5 8zM15 3v10l-5-5z"/></svg> Início</button>
+            <button type="button" id="previous" aria-keyshortcuts="ArrowLeft"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M11.5 3v10l-7-5z"/></svg> Voltar</button>
+            <button type="button" id="play" aria-keyshortcuts="Space"><svg class="icon icon-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 3l8 5-8 5z"/></svg><svg class="icon icon-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg> <span id="play-label">Reproduzir</span></button>
+            <button type="button" id="next" class="primary" aria-keyshortcuts="ArrowRight">Avançar <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 3l7 5-7 5z"/></svg></button>
+            <button type="button" id="last" aria-keyshortcuts="End">Executar tudo <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 3l5 5-5 5zM6.5 3l5 5-5 5zM12 3h2v10h-2z"/></svg></button>
+          </div>
+        <div class="progress">
+          <label for="slider">Passo <span id="position"></span></label>
+          <input id="slider" type="range" min="0" step="1" value="0">
+          <label for="speed" class="speed-label">Velocidade</label>
+          <select id="speed">
+            <option value="1600">Velocidade lenta</option>
+            <option value="800" selected>Velocidade normal</option>
+            <option value="300">Velocidade rápida</option>
+            <option value="80">Velocidade máxima</option>
+          </select>
+        </div>
+        <details class="shortcuts">
+            <summary>Atalhos do teclado</summary>
+            <p class="muted">← voltar, → avançar, Home início, End executar tudo, Espaço reproduzir/pausar.</p>
+          </details>
+      </section>
+
+      <div class="workspace">
+        <section id="event" class="stage" aria-labelledby="titulo-passo">
+          <div class="event-head">
+            <span id="badge" class="badge"></span>
+            <h2 id="titulo-passo"></h2>
+          </div>
+          <h3 id="titulo-frames" class="sr-only">Memória física</h3>
+          <ol id="frame-list" class="frames" aria-labelledby="titulo-frames"></ol>
+          <dl id="changes" class="changes">
+            <div><dt>Entrou</dt><dd id="entered"></dd></div>
+            <div><dt>Saiu</dt><dd id="left"></dd></div>
+            <div><dt>Escrita em disco</dt><dd id="disk"></dd></div>
+          </dl>
+          <p id="reason"></p>
+          <p id="legend" class="muted"></p>
+        </section>
+
+        <section class="history-panel" aria-labelledby="titulo-historico">
+          <h2 id="titulo-historico" class="sr-only">Histórico</h2>
+          <div id="history-scroll" class="table-scroll" tabindex="0" role="region" aria-label="Tabela do histórico (rolável)">
+            <table id="history" class="history"></table>
+          </div>
+          <p id="history-note" class="muted"></p>
+        </section>
+
+        <section class="metrics-panel" aria-labelledby="titulo-metricas">
+          <h2 id="titulo-metricas">Métricas</h2>
+          <label class="check"><input type="checkbox" id="show-final" checked> Mostrar traço inteiro</label>
+          <div class="table-scroll">
+            <table id="metrics-table" class="metrics">
+              <thead>
+                <tr><th scope="col">Métrica</th><th scope="col">Até este passo</th><th scope="col">Traço inteiro</th></tr>
+              </thead>
+              <tbody id="metrics"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="empty" aria-labelledby="titulo-formato">
+      <h2 id="titulo-formato">Abra um traço para ver a memória mudar a cada referência.</h2>
+      <p>Um arquivo <code>.trace</code> tem um acesso por linha: o número da página e, se for escrita, a letra <code>W</code>.</p>
+      <pre aria-label="Exemplo de arquivo .trace"><code># comentário
+1 W
+2 R
+3</code></pre>
+    </section>
+
+    <p id="announcer" class="sr-only" aria-live="polite"></p>
+  </main>
+
+  <!-- O mesmo motor usado pela linha de comando. A ordem importa. -->
+  <script src="../src/trace.js"></script>
+  <script src="../src/frame.js"></script>
+  <script src="../src/policies.js"></script>
+  <script src="../src/simulator.js"></script>
+  <script src="../src/replay.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
